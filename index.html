@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickBite - Verify Your Email</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #2c5530 0%, #f4a261 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .logo {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c5530;
+            margin-bottom: 20px;
+        }
+        
+        .status-icon {
+            font-size: 4em;
+            margin-bottom: 20px;
+        }
+        
+        .success { color: #2c5530; }
+        .error { color: #e74c3c; }
+        .loading { color: #f4a261; }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8em;
+        }
+        
+        p {
+            color: #666;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        
+        .code-display {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border: 2px solid #f4a261;
+        }
+        
+        .verification-code {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #2c5530;
+            letter-spacing: 5px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .button {
+            background: #f4a261;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: background 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        
+        .button:hover {
+            background: #e76f51;
+        }
+        
+        .button-secondary {
+            background: transparent;
+            color: #f4a261;
+            border: 2px solid #f4a261;
+        }
+        
+        .button-secondary:hover {
+            background: #f4a261;
+            color: white;
+        }
+        
+        .user-info {
+            background: #fff5e6;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            text-align: left;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">🍽️ QuickBite</div>
+        
+        <!-- Loading State -->
+        <div id="loadingState">
+            <div class="status-icon loading">⏳</div>
+            <h1>Verifying Your Email</h1>
+            <p>Please wait while we process your verification...</p>
+        </div>
+
+        <!-- Success State -->
+        <div id="successState" class="hidden">
+            <div class="status-icon success">✅</div>
+            <h1>Email Verified Successfully!</h1>
+            <p>Your email has been verified and your QuickBite account is now active.</p>
+            
+            <div class="code-display">
+                <p><strong>Verification Code:</strong></p>
+                <div class="verification-code" id="codeDisplay"></div>
+                <p><small>Use this code in the app if needed</small></p>
+            </div>
+            
+            <div class="user-info">
+                <p><strong>Email:</strong> <span id="userEmail"></span></p>
+                <p><strong>User ID:</strong> <span id="userIdDisplay"></span></p>
+            </div>
+            
+            <p>You can now close this window and return to the QuickBite app.</p>
+            
+            <div style="margin-top: 20px;">
+                <button class="button" onclick="copyToClipboard()">Copy Code</button>
+                <button class="button button-secondary" onclick="closeWindow()">Close Window</button>
+            </div>
+        </div>
+
+        <!-- Error State -->
+        <div id="errorState" class="hidden">
+            <div class="status-icon error">❌</div>
+            <h1>Verification Required</h1>
+            <p id="errorMessage">We need some information to verify your email.</p>
+            
+            <div style="margin-top: 20px;">
+                <button class="button" onclick="retryVerification()">Try Again</button>
+                <button class="button button-secondary" onclick="closeWindow()">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Get URL parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const userId = urlParams.get('userId');
+        const code = urlParams.get('code');
+        const email = urlParams.get('email');
+
+        function showSuccess() {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('successState').classList.remove('hidden');
+            document.getElementById('codeDisplay').textContent = code || 'N/A';
+            document.getElementById('userEmail').textContent = email || 'N/A';
+            document.getElementById('userIdDisplay').textContent = userId || 'N/A';
+        }
+
+        function showError(message) {
+            document.getElementById('loadingState').classList.add('hidden');
+            document.getElementById('errorState').classList.remove('hidden');
+            document.getElementById('errorMessage').textContent = message;
+        }
+
+        function copyToClipboard() {
+            if (code) {
+                navigator.clipboard.writeText(code).then(() => {
+                    alert('Verification code copied to clipboard!');
+                });
+            }
+        }
+
+        function closeWindow() {
+            window.close();
+        }
+
+        function retryVerification() {
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            setTimeout(processVerification, 1000);
+        }
+
+        function processVerification() {
+            if (userId && code && email) {
+                showSuccess();
+                
+                // Auto-close after 8 seconds
+                setTimeout(() => {
+                    window.close();
+                }, 8000);
+                
+            } else {
+                showError('Missing verification parameters. Please return to the QuickBite app and try again.');
+            }
+        }
+
+        // Start verification when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            setTimeout(processVerification, 1500);
+        });
+    </script>
+</body>
+</html>
